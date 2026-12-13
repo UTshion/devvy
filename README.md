@@ -4,6 +4,10 @@ An interactive development companion that provides language-specific commands an
 
 > The name "Devvy" combines "Development" and "savvy", reflecting its role as a knowledgeable assistant that helps developers navigate and manage their projects efficiently across different languages and frameworks.
 
+> **日本語の概要**: プロジェクトの種類（Python / Rust / Astro / Nix）を設定ファイルから自動判定し、
+> 依存関係の追加やビルド、開発サーバーの起動といったよく使うコマンドを対話メニューから実行できる
+> ターミナル用の補助ツールです。
+
 # Installation
 
 First, clone this repository and get into the directory.
@@ -29,21 +33,8 @@ source .venv/bin/activate  # On Unix/macOS
 # or
 .venv\Scripts\activate  # On Windows
 
-# Install dependencies
-pip install -r requirements.txt
+# Install Devvy and its dependencies
 pip install -e .
-```
-
-## Using poetry
-
-```shell
-poetry install
-```
-
-## Using pipenv
-
-```shell
-pipenv install
 ```
 
 # Usage
@@ -56,6 +47,10 @@ python -m devvy path/to/project_root
 
 Devvy automatically detects the project type based on configuration files and provides relevant commands through an interactive interface.
 
+Devvy only runs the tools of each ecosystem, so they need to be installed separately:
+`rye` (Python), `cargo` (Rust), `bun` (Astro), and `nix` with flakes enabled (Nix).
+The Nix "shell" command opens the new shell in `alacritty`.
+
 # Supported languages and frameworks
 
 ##  **Astro** (detected by `astro.config.mjs`)
@@ -63,7 +58,7 @@ Devvy automatically detects the project type based on configuration files and pr
   - Development server
   - Build and check commands
 
-## **Nix** (detected by `.nix` or `.flake` files)
+## **Nix** (detected by `*.nix` files such as `flake.nix`)
   - Shell environment management
   - Flake operations
   - System rebuild support
@@ -77,3 +72,7 @@ Devvy automatically detects the project type based on configuration files and pr
   - Dependency management
   - Build operations
   - Development workflow commands
+
+# License
+
+[MIT](LICENSE)
