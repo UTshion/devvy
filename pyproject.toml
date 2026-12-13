@@ -1,10 +1,11 @@
 [project]
 name = "devvy"
 version = "0.1.0"
-description = "Support your developing by "
+description = "Interactive terminal companion that detects a project's type and runs its common dev commands"
 authors = [{ name = "UTshion", email = "yannbarushion@gmail.com" }]
 dependencies = ["click>=8.0.0", "colorama>=0.4.6", "rich>=13.0.0"]
 readme = "README.md"
+license = { file = "LICENSE" }
 requires-python = ">= 3.8"
 
 [build-system]
