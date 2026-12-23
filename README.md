@@ -51,6 +51,21 @@ Devvy only runs the tools of each ecosystem, so they need to be installed separa
 `rye` (Python), `cargo` (Rust), `bun` (Astro), and `nix` with flakes enabled (Nix).
 The Nix "shell" command opens the new shell in `alacritty`.
 
+## Progress display
+
+Commands that take a while and never ask for input (`rye add` / `remove` / `sync`,
+`cargo add` / `remove` / `check` / `build`, `astro build`) run below a progress line,
+and their output scrolls above it. For `cargo check` and `cargo build` the bar shows
+Cargo's own count:
+
+```
+▐  ▌  cargo build  ██████████▍···············  40%  18/45  0:07  syn, serde_derive
+```
+
+`cargo run`, `astro dev`, `astro add` and the Nix commands keep the terminal to
+themselves. In CI or without a terminal, every command runs exactly as before.
+`NO_COLOR` removes the colours.
+
 # Supported languages and frameworks
 
 ##  **Astro** (detected by `astro.config.mjs`)
