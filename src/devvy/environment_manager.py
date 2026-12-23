@@ -4,6 +4,7 @@ from pathlib import Path
 import subprocess
 from typing import List, Tuple
 from .project_detector import ProjectType
+from .runner import run
 from rich.console import Console
 from rich.theme import Theme
 
@@ -126,18 +127,22 @@ class EnvironmentManager:
             input("\nPress Enter to continue...")
         return True
 
+    def _run(self, kind: str, label: str, *commands: List[str]):
+        """進み具合を表示しながら実行する(入力を求めないコマンドだけに使う)"""
+        run(self.console, list(commands), kind, label)
+
     def _handle_python_command(self, command_type: str):
         """Handle Python-specific commands"""
         if command_type == "add":
             self.console.print(f"[blink](rye: {command_type})[/blink] ", end="")
             packages = click.prompt("", type=str)
-            subprocess.run(["rye", "add"] + packages.split())
+            self._run("installing", "rye add", ["rye", "add"] + packages.split())
         elif command_type == "remove":
             self.console.print(f"[blink](rye: {command_type})[/blink] ", end="")
             packages = click.prompt("", type=str)
-            subprocess.run(["rye", "remove"] + packages.split())
+            self._run("installing", "rye remove", ["rye", "remove"] + packages.split())
         elif command_type == "sync":
-            subprocess.run(["rye", "sync"])
+            self._run("installing", "rye sync", ["rye", "sync"])
         elif command_type == "init":
             subprocess.run(["rye", "init"])
 
@@ -146,16 +151,16 @@ class EnvironmentManager:
         if command_type == "add":
             self.console.print(f"[blink](cargo: {command_type})[/blink] ", end="")
             crates = click.prompt("", type=str)
-            for crate in crates.split():
-                subprocess.run(["cargo", "add", crate])
+            commands = [["cargo", "add", crate] for crate in crates.split()]
+            self._run("installing", "cargo add", *commands)
         elif command_type == "remove":
             crates = click.prompt(f"(cargo: {command_type})", type=str)
-            for crate in crates.split():
-                subprocess.run(["cargo", "remove", crate])
+            commands = [["cargo", "remove", crate] for crate in crates.split()]
+            self._run("installing", "cargo remove", *commands)
         elif command_type == "run":
             subprocess.run(["cargo", "run"])
         elif command_type == "check":
-            subprocess.run(["cargo", "check"])
+            self._run("compiling", "cargo check", ["cargo", "check"])
         elif command_type == "build":
             if (
                 click.prompt(
@@ -166,9 +171,13 @@ class EnvironmentManager:
                 ).lower()
                 == "y"
             ):
-                subprocess.run(["cargo", "build", "--release"])
+                self._run(
+                    "compiling",
+                    "cargo build --release",
+                    ["cargo", "build", "--release"],
+                )
             else:
-                subprocess.run(["cargo", "build"])
+                self._run("compiling", "cargo build", ["cargo", "build"])
         elif command_type == "init":
             subprocess.run(["cargo", "init"])
 
@@ -183,7 +192,9 @@ class EnvironmentManager:
         elif command_type == "check":
             subprocess.run(["bunx", "--bun", "astro", "check"])
         elif command_type == "build":
-            subprocess.run(["bunx", "--bun", "astro", "build"])
+            self._run(
+                "compiling", "astro build", ["bunx", "--bun", "astro", "build"]
+            )
 
     def _handle_nix_command(self, command_type: str):
         """Handle Nix-specific commands"""
