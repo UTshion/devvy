@@ -14,6 +14,8 @@ from rich.console import Console
 from rich.progress import Progress, ProgressColumn, Task
 from rich.text import Text
 
+from .lang import L
+
 BAR_WIDTH = 26
 BAR_MIN = 8
 PARTS = ["", "▏", "▎", "▍", "▌", "▋", "▊", "▉"]
@@ -137,7 +139,8 @@ def run(console: Console, commands: List[List[str]], kind: str, label: str) -> N
         )
     else:
         console.print(
-            f"[warning]✘[/warning]  {label}  [dim]exit code {failed}, {seconds:.1f}s[/dim]",
+            f"[warning]✘[/warning]  {label}  [dim]"
+            f"{L('exit code', '終了コード')} {failed}, {seconds:.1f}s[/dim]",
             highlight=False,
         )
 

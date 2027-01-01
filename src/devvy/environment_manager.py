@@ -3,6 +3,7 @@ import os
 from pathlib import Path
 import subprocess
 from typing import List, Tuple
+from .lang import L
 from .project_detector import ProjectType
 from .runner import run
 from rich.console import Console
@@ -31,7 +32,12 @@ class EnvironmentManager:
                     if not self._handle_choice(choice):
                         break
                 except (ValueError, click.Abort):
-                    click.echo("Invalid input. Please try again.")
+                    click.echo(
+                        L(
+                            "Invalid input. Please try again.",
+                            "入力が正しくありません。もう一度入力してください。",
+                        )
+                    )
         finally:
             # 必ず元のディレクトリに戻る
             os.chdir(self.original_cwd)
@@ -44,10 +50,10 @@ class EnvironmentManager:
 
         # initやnixos-rebuildの場合は、開発環境に影響を及ぼす重大な操作のため色を付ける
         options = self._get_menu_options()
-        for i, (name, _) in enumerate(options, 1):
+        for i, (name, command_type) in enumerate(options, 1):
             if name.endswith("init") or name == "nixos-rebuild":
                 self.console.print(f"[warning]{i}. [/warning][warning]{name}[/warning]")
-            elif name == "exit":
+            elif command_type == "exit":
                 self.console.print(f"[success]{i}. [/success][success]{name}[/success]")
             else:
                 click.echo(f"{i}. {name}")
@@ -63,7 +69,7 @@ class EnvironmentManager:
                 ("rye remove", "remove"),
                 ("rye sync", "sync"),
                 ("rye init", "init"),
-                ("exit", "exit"),
+                (L("exit", "終了"), "exit"),
             ]
         elif self.project_type == ProjectType.RUST:
             return [
@@ -73,7 +79,7 @@ class EnvironmentManager:
                 ("cargo check", "check"),
                 ("cargo build", "build"),
                 ("cargo init", "init"),
-                ("exit", "exit"),
+                (L("exit", "終了"), "exit"),
             ]
         elif self.project_type == ProjectType.ASTRO:
             return [
@@ -81,7 +87,7 @@ class EnvironmentManager:
                 ("astro dev", "dev"),
                 ("astro check", "check"),
                 ("astro build", "build"),
-                ("exit", "exit"),
+                (L("exit", "終了"), "exit"),
             ]
         elif self.project_type == ProjectType.NIX:
             return [
@@ -90,7 +96,7 @@ class EnvironmentManager:
                 ("nix build", "build"),
                 ("nix run", "run"),
                 ("nixos-rebuild", "rebuild"),
-                ("exit", "exit"),
+                (L("exit", "終了"), "exit"),
             ]
         return []
 
@@ -98,16 +104,19 @@ class EnvironmentManager:
         """Handle menu choice and return whether to continue the loop"""
         options = self._get_menu_options()
         if 1 <= choice <= len(options):
-            command_name, command_type = options[choice - 1]
+            _, command_type = options[choice - 1]
 
-            if command_name == "exit":
+            if command_type == "exit":
                 return False
 
             # initタイプのコマンドは環境の初期化を行うため、慎重を期すため実行の最終確認を行う
             if command_type == "init":
                 if (
                     click.prompt(
-                        "Are you sure you want to run this command?(y/N)",
+                        L(
+                            "Are you sure you want to run this command?(y/N)",
+                            "このコマンドを実行しますか？(y/N)",
+                        ),
                         type=str,
                         default="N",
                     ).lower()
@@ -124,7 +133,7 @@ class EnvironmentManager:
             elif self.project_type == ProjectType.NIX:
                 self._handle_nix_command(command_type)
 
-            input("\nPress Enter to continue...")
+            input(L("\nPress Enter to continue...", "\nEnter キーで続けます..."))
         return True
 
     def _run(self, kind: str, label: str, *commands: List[str]):
@@ -165,7 +174,10 @@ class EnvironmentManager:
             if (
                 click.prompt(
                     # リリースバージョンでビルドするか確認
-                    "Do you build this project for release?(y/N)",
+                    L(
+                        "Do you build this project for release?(y/N)",
+                        "リリース用にビルドしますか？(y/N)",
+                    ),
                     type=str,
                     default="N",
                 ).lower()
@@ -207,7 +219,9 @@ class EnvironmentManager:
             subprocess.run(["alacritty", "-e"] + cmd)
         elif command_type == "develop":
             if not (self.project_path / "flake.nix").exists():
-                click.echo("There is no flake environment.")
+                click.echo(
+                    L("There is no flake environment.", "flake.nix がありません。")
+                )
                 return
             self.console.print(f"[blink](nix: {command_type})[/blink] ", end="")
             flake_args = click.prompt("", type=str, default="")
